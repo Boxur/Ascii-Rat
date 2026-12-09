@@ -5,12 +5,15 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
+#include <ratio>
+#include <sstream>
 #include <string>
 #include <thread>
+#include <vector>
 
 namespace rat {
 
-inline struct Rat {
+static struct Rat {
 
   std::array<std::string, 30> frames = {
       R"(
@@ -605,8 +608,7 @@ inline struct Rat {
 
     for (const auto &frame : frames) {
       // skip the newline right after R"(
-      std::istringstream ss(!frame.empty() && frame[0] == '\n' ? frame.substr(1)
-                                                               : frame);
+      std::stringstream ss(frame.substr(1));
       std::vector<std::string> lines;
       std::string line;
       while (std::getline(ss, line)) {
@@ -633,15 +635,14 @@ inline struct Rat {
   }
   Rat() { normalize(); }
   ~Rat() {
-    using namespace std::chrono_literals;
     std::puts("\n");
 
     for (std::size_t frame{};; ++frame) {
       std::puts(frames[frame % frames.size()].c_str());
       std::puts("\nCtlr-C to stop :)\n");
       std::puts(escape.c_str());
-      std::this_thread::sleep_for(std::chrono::duration(1000ms) /
-                                  frames.size());
+      std::this_thread::sleep_for(
+          std::chrono::duration<int, std::ratio<1, 30>>(1));
     }
   }
 } rat;
